@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réinitialisation du mot de passe</title>
+</head>
+<body style="margin:0;padding:2rem 1rem;background:#f0ebe3;font-family:Arial,sans-serif;">
+
+<div style="max-width:520px;margin:0 auto;">
+
+
+    <div style="background:#c4855a;border-radius:16px 16px 0 0;padding:2rem;text-align:center;">
+        <div style="font-size:40px;margin-bottom:0.5rem;">🔐</div>
+        <h1 style="color:#fff;font-size:1.4rem;margin:0 0 0.25rem;font-weight:600;">
+            Réinitialisation du mot de passe
+        </h1>
+        <p style="color:rgba(255,255,255,0.75);font-size:13px;margin:0;">
+            PetShop Market — sécurité de votre compte
+        </p>
+    </div>
+
+    <!-- Body -->
+    <div style="background:#fff;padding:2rem;border-left:1px solid rgba(180,140,100,0.2);border-right:1px solid rgba(180,140,100,0.2);">
+
+        <p style="font-size:15px;color:#3a2a1a;font-weight:500;margin:0 0 1rem;">
+            Bonjour 👋
+        </p>
+
+        <p style="font-size:14px;color:#6a5040;line-height:1.6;margin:0 0 1.5rem;">
+            Nous avons reçu une demande de réinitialisation de mot de passe
+            pour votre compte PetShop Market. Cliquez sur le bouton ci-dessous
+            pour choisir un nouveau mot de passe.
+        </p>
+
+
+        <a href="{{ url('app_reset_password', {token: resetToken.token}) }}"
+           style="display:block;background:#c4855a;color:#fff;text-align:center;padding:13px 20px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500;margin:0 0 1.5rem;">
+            🐾 &nbsp; Réinitialiser mon mot de passe
+        </a>
+
+
+
+
+
+        <hr style="border:none;height:1px;background:#e0d4c4;margin:1.2rem 0;">
+
+
+        <p style="font-size:12px;color:#c4855a;word-break:break-all;background:#fdf9f5;border:1px dashed #e0d4c4;border-radius:8px;padding:0.6rem 0.8rem;margin:0 0 1.2rem;">
+            {{ url('app_reset_password', {token: resetToken.token}) }}
+        </p>
+
+        <p style="font-size:13px;color:#8a7060;line-height:1.6;margin:0;">
+            Si vous n'avez pas demandé cette réinitialisation, ignorez cet e-mail.
+            Votre mot de passe ne sera pas modifié.
+        </p>
+
+    </div>
+
+    <!-- Footer -->
+    <div style="background:#f7f2ec;border-radius:0 0 16px 16px;border:1px solid rgba(180,140,100,0.2);border-top:none;padding:1.25rem 2rem;text-align:center;">
+        <p style="font-size:1rem;color:#3a2a1a;font-weight:600;margin:0 0 0.5rem;">🐶 PetShop Market</p>
+        <p style="font-size:11.5px;color:#aaa090;margin:0.5rem 0 0;">
+            Cet e-mail a été envoyé automatiquement, merci de ne pas y répondre.
+        </p>
+    </div>
+
+</div>
+</body>
+</html>
