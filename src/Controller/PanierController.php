@@ -2,95 +2,62 @@
 
 namespace App\Controller;
 
-use App\Entity\Panier;
-use App\Entity\Produit;
-use App\Form\PanierType;
-use App\Repository\PanierRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\PanierService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
-use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Annotation\Route;
 
-#[Route('/panier')]
-final class PanierController extends AbstractController
+class PanierController extends AbstractController
 {
-    #[Route(name: 'app_panier_index', methods: ['GET'])]
-    public function index(PanierRepository $panierRepository): Response
+    // 🛒 1. عرض محتوى البانيي
+    #[Route('/panier', name: 'app_panier_index')]
+    public function index(PanierService $panierService): Response
     {
+        if (!$this->getUser()) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        /** @var \App\Entity\Panier|null $panier */
+        $panier = $panierService->getFullPanier();
+
+        $totalGeneral = 0;
+        if ($panier) {
+            foreach ($panier->getLignePaniers() as $ligne) {
+                $totalGeneral += $ligne->getProduit()->getPrix() * $ligne->getQuantite();
+            }
+        }
+
         return $this->render('panier/index.html.twig', [
-            'paniers' => $panierRepository->findAll(),
+            'panier' => $panier,
+            'totalGeneral' => $totalGeneral,
         ]);
     }
 
-    #[Route('/new', name: 'app_panier_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    // ➕ 2. إضافة منتج للبانيي
+    #[Route('/panier/add/{id}', name: 'cart_add')]
+    public function add(int $id, PanierService $panierService): Response
     {
-        $panier = new Panier();
-        $form = $this->createForm(PanierType::class, $panier);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->persist($panier);
-            $entityManager->flush();
-
-            return $this->redirectToRoute('app_panier_index', [], Response::HTTP_SEE_OTHER);
+        if (!$this->getUser()) {
+            return $this->redirectToRoute('app_login');
         }
 
-        return $this->render('panier/new.html.twig', [
-            'panier' => $panier,
-            'form' => $form,
-        ]);
+        $panierService->add($id);
+
+        // بعد الإضافة، نرجعوا المستخدم لنفس الباج اللي كان فيها (الـ Vitrine مثلاً)
+        return $this->redirectToRoute('app_produit_vitrine');
     }
 
-    #[Route('/{id}', name: 'app_panier_show', methods: ['GET'])]
-    public function show(Panier $panier): Response
+    // ❌ 3. حذف سطر (منتج) من البانيي
+    #[Route('/panier/remove/{id}', name: 'cart_remove')]
+    public function remove(int $id, PanierService $panierService): Response
     {
-        return $this->render('panier/show.html.twig', [
-            'panier' => $panier,
-        ]);
-    }
-
-    #[Route('/{id}/edit', name: 'app_panier_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Panier $panier, EntityManagerInterface $entityManager): Response
-    {
-        $form = $this->createForm(PanierType::class, $panier);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
-
-            return $this->redirectToRoute('app_panier_index', [], Response::HTTP_SEE_OTHER);
+        if (!$this->getUser()) {
+            return $this->redirectToRoute('app_login');
         }
 
-        return $this->render('panier/edit.html.twig', [
-            'panier' => $panier,
-            'form' => $form,
-        ]);
+        $panierService->remove($id);
+
+        // بعد الحذف، نرجعوا لباج البانيي باش يرى التحديث
+        return $this->redirectToRoute('app_panier_index');
     }
-
-    #[Route('/{id}', name: 'app_panier_delete', methods: ['POST'])]
-    public function delete(Request $request, Panier $panier, EntityManagerInterface $entityManager): Response
-    {
-        if ($this->isCsrfTokenValid('delete'.$panier->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($panier);
-            $entityManager->flush();
-        }
-
-        return $this->redirectToRoute('app_panier_index', [], Response::HTTP_SEE_OTHER);
-    }
-    #[Route('/add/{id}', name: 'cart_add')]
-public function add(Produit $produit, SessionInterface $session)
-{
-    $cart = $session->get('cart', []);
-
-    $id = $produit->getId();
-
-    $cart[$id] = ($cart[$id] ?? 0) + 1;
-
-    $session->set('cart', $cart);
-
-    return $this->redirectToRoute('produit_vitrine');
-}
 }

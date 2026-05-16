@@ -13,16 +13,16 @@ class LignePanier
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(nullable: true)]
+    #[ORM\Column]
     private ?int $quantite = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?float $prix = null;
-    #[ORM\ManyToOne(inversedBy: 'lignePaniers')]
-private ?Panier $panier = null;
+    #[ORM\ManyToOne(targetEntity: Panier::class, inversedBy: 'lignePaniers')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Panier $panier = null;
 
-#[ORM\ManyToOne(inversedBy: 'lignePaniers')]
-private ?Produit $produit = null;
+    #[ORM\ManyToOne(targetEntity: Produit::class)]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Produit $produit = null;
 
     public function getId(): ?int
     {
@@ -34,22 +34,33 @@ private ?Produit $produit = null;
         return $this->quantite;
     }
 
-    public function setQuantite(?int $quantite): static
+    public function setQuantite(int $quantite): static
     {
         $this->quantite = $quantite;
-
         return $this;
     }
 
-    public function getPrix(): ?float
+    // ✅ الـ Getter الصحيح اللي يستحقو ملف Panier.php
+    public function getPanier(): ?Panier
     {
-        return $this->prix;
+        return $this->panier;
     }
 
-    public function setPrix(?float $prix): static
+    // ✅ الـ Setter الصحيح اللي يستحقو ملف Panier.php
+    public function setPanier(?Panier $panier): static
     {
-        $this->prix = $prix;
+        $this->panier = $panier;
+        return $this;
+    }
 
+    public function getProduit(): ?Produit
+    {
+        return $this->produit;
+    }
+
+    public function setProduit(?Produit $produit): static
+    {
+        $this->produit = $produit;
         return $this;
     }
 }

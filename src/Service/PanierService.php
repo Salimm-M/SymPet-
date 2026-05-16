@@ -1,10 +1,10 @@
-
 <?php
-/*
+
 namespace App\Service;
 
 use App\Entity\Panier;
 use App\Entity\LignePanier;
+use App\Entity\User; // 👈 تأكد إن السطر هذا موجود
 use App\Repository\ProduitRepository;
 use App\Repository\PanierRepository;
 use App\Repository\LignePanierRepository;
@@ -32,8 +32,8 @@ class PanierService {
         $this->security = $security;
     }
 
-    public function add(int $produitId) {
-
+    public function add(int $produitId): void {
+        /** @var User $user */ // 🌟 السطر السحري هذا يفهّم الـ VS Code ويطفي الأحمر!
         $user = $this->security->getUser();
         $produit = $this->produitRepo->find($produitId);
 
@@ -45,7 +45,7 @@ class PanierService {
         // إذا ما ثماش بانيي، نصنعو واحد "جديد" ونربطوه بالـ User
         if (!$panier) {
             $panier = new Panier();
-            $panier->setUser($user); // هوني تخدم مريغلة خاطرنا داخل الـ IF
+            $panier->setUser($user);
             $panier->setCreatedAt(new \DateTime());
             $this->em->persist($panier);
         }
@@ -69,16 +69,17 @@ class PanierService {
         $this->em->flush();
     }
 
-    public function getFullPanier() {
+    public function getFullPanier(): ?Panier {
+        /** @var User $user */ // 🌟 زدناها هوني زاد كاحتياط للـ IDE
         $user = $this->security->getUser();
         return $user ? $user->getPanier() : null;
     }
 
-    public function remove(int $ligneId) {
+    public function remove(int $ligneId): void {
         $ligne = $this->ligneRepo->find($ligneId);
         if ($ligne) {
             $this->em->remove($ligne);
             $this->em->flush();
         }
     }
-}*/
+}

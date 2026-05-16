@@ -20,18 +20,17 @@ class Panier
 
     #[ORM\Column(nullable: true)]
     private ?float $total = null;
-    #[ORM\OneToOne(inversedBy: 'panier')]
-private ?User $user = null;
 
-#[ORM\OneToMany(mappedBy: 'panier', targetEntity: LignePanier::class)]
-private Collection $lignePaniers;
-    public function getUser(): ?User
+    #[ORM\OneToOne(inversedBy: 'panier', targetEntity: User::class)]
+    private ?User $user = null;
+
+    #[ORM\OneToMany(mappedBy: 'panier', targetEntity: LignePanier::class, cascade: ['persist', 'remove'])]
+    private Collection $lignePaniers;
+
+    public function __construct()
     {
-        return $this->user;
-    }
-    public function getLignePaniers(): Collection
-    {
-        return $this->lignePaniers;
+        $this->lignePaniers = new ArrayCollection();
+        $this->createdAt = new \DateTime(); // تسجيل الوقت تلقائياً عند إنشاء البانيي
     }
 
     public function getId(): ?int
@@ -47,7 +46,6 @@ private Collection $lignePaniers;
     public function setCreatedAt(?\DateTime $createdAt): static
     {
         $this->createdAt = $createdAt;
-
         return $this;
     }
 
@@ -59,11 +57,45 @@ private Collection $lignePaniers;
     public function setTotal(?float $total): static
     {
         $this->total = $total;
-
         return $this;
     }
-    public function __construct()
+
+    public function getUser(): ?User
     {
-        $this->lignePaniers = new ArrayCollection();
+        return $this->user;
+    }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, LignePanier>
+     */
+    public function getLignePaniers(): Collection
+    {
+        return $this->lignePaniers;
+    }
+
+    public function addLignePanier(LignePanier $lignePanier): static
+    {
+        if (!$this->lignePaniers->contains($lignePanier)) {
+            $this->lignePaniers->add($lignePanier);
+            $lignePanier->setPanier($this);
+        }
+        return $this;
+    }
+
+    public function removeLignePanier(LignePanier $lignePanier): static
+    {
+        if ($this->lignePaniers->removeElement($lignePanier)) {
+            // set the owning side to null (unless already changed)
+            if ($lignePanier->getPanier() === $this) {
+                $lignePanier->setPanier(null);
+            }
+        }
+        return $this;
     }
 }
