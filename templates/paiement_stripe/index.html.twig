@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PaiementStripe index{% endblock %}
+
+{% block body %}
+    <h1>PaiementStripe index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Montant</th>
+                <th>Status</th>
+                <th>DatePaiement</th>
+                <th>Stripeld</th>
+                <th>Customerld</th>
+                <th>Token</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for paiement_stripe in paiement_stripes %}
+            <tr>
+                <td>{{ paiement_stripe.id }}</td>
+                <td>{{ paiement_stripe.montant }}</td>
+                <td>{{ paiement_stripe.status }}</td>
+                <td>{{ paiement_stripe.datePaiement ? paiement_stripe.datePaiement|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ paiement_stripe.stripeld }}</td>
+                <td>{{ paiement_stripe.customerld }}</td>
+                <td>{{ paiement_stripe.token }}</td>
+                <td>
+                    <a href="{{ path('app_paiement_stripe_show', {'id': paiement_stripe.id}) }}">show</a>
+                    <a href="{{ path('app_paiement_stripe_edit', {'id': paiement_stripe.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="8">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_paiement_stripe_new') }}">Create new</a>
+{% endblock %}

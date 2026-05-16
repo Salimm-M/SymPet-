@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PaiementCarte index{% endblock %}
+
+{% block body %}
+    <h1>PaiementCarte index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Montant</th>
+                <th>Status</th>
+                <th>DatePaiement</th>
+                <th>NumeroCarte</th>
+                <th>Titulaire</th>
+                <th>DateExpiration</th>
+                <th>Cvv</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for paiement_carte in paiement_cartes %}
+            <tr>
+                <td>{{ paiement_carte.id }}</td>
+                <td>{{ paiement_carte.montant }}</td>
+                <td>{{ paiement_carte.status }}</td>
+                <td>{{ paiement_carte.datePaiement ? paiement_carte.datePaiement|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ paiement_carte.numeroCarte }}</td>
+                <td>{{ paiement_carte.titulaire }}</td>
+                <td>{{ paiement_carte.dateExpiration }}</td>
+                <td>{{ paiement_carte.cvv }}</td>
+                <td>
+                    <a href="{{ path('app_paiement_carte_show', {'id': paiement_carte.id}) }}">show</a>
+                    <a href="{{ path('app_paiement_carte_edit', {'id': paiement_carte.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="9">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_paiement_carte_new') }}">Create new</a>
+{% endblock %}
