@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Produit
+{% endblock %}
+
+{% block body %}
+	<div class="container py-5">
+		<div class="row justify-content-center">
+			<div class="col-md-8 col-lg-6">
+
+				<a href="{{ path('app_produit_index') }}" class="btn btn-link text-decoration-none text-muted mb-3">
+					<i class="fas fa-arrow-left"></i>
+					Retour à la liste
+				</a>
+
+				<div class="card shadow-lg border-0" style="border-radius: 20px;">
+					<div class="card-header bg-primary text-white text-center py-4" style="border-radius: 20px 20px 0 0;">
+						<h2 class="h4 mb-0 fw-bold">
+							<i class="fas fa-plus-circle me-2"></i>
+							Ajouter un Produit</h2>
+					</div>
+
+					<div class="card-body p-4 p-md-5">
+						{{ include('produit/_form.html.twig') }}
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+{% endblock %}

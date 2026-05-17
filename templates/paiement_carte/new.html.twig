@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New PaiementCarte{% endblock %}
+
+{% block body %}
+    <h1>Create new PaiementCarte</h1>
+
+    {{ include('paiement_carte/_form.html.twig') }}
+
+    <a href="{{ path('app_paiement_carte_index') }}">back to list</a>
+{% endblock %}

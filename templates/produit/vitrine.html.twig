@@ -1,0 +1,135 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Notre Boutique
+{% endblock %}
+
+{% block body %}
+	<style>
+		body {
+			background-color: #f8f9fa;
+		} /* لون خلفية مريح للعين */
+		.product-card {
+			border: none;
+			border-radius: 12px;
+			transition: all 0.3s ease;
+			background: #fff;
+		}
+		.product-card:hover {
+			transform: translateY(-8px);
+			box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+		}
+		.img-wrapper {
+			height: 200px;
+			overflow: hidden;
+			border-top-left-radius: 12px;
+			border-top-right-radius: 12px;
+		}
+		.img-wrapper img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+		.price-tag {
+			color: #2c3e50;
+			font-weight: 800;
+			font-size: 1.2rem;
+		}
+	</style>
+
+	<div class="container py-5">
+		<div class="text-center mb-5">
+			<h1 class="display-4 fw-bold text-dark">✨ Notre Vitrine ✨</h1>
+			<p class="lead text-muted">Le meilleur choix pour vous</p>
+			<hr class="mx-auto" style="width: 60px; height: 4px; background: #0d6efd; border-radius: 2px;">
+		</div>
+
+		<div class="row g-4">
+			{% for p in produits %}
+				<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+					<div class="card h-100 shadow-sm product-card">
+						<div class="img-wrapper">
+							<img src="{{ p.image ?: 'https://via.placeholder.com/400x300' }}" alt="{{ p.nom }}">
+						</div>
+
+						<div class="card-body d-flex flex-column p-4">
+							<h5 class="card-title fw-bold text-truncate mb-2">{{ p.nom }}</h5>
+							<p class="card-text text-muted small flex-grow-1">
+								{{ p.description|slice(0, 60) }}...
+							</p>
+
+							<div class="d-flex justify-content-between align-items-center mt-3">
+								<span class="price-tag">{{ p.prix }}
+									<small>DT</small>
+								</span>
+								<span class="badge bg-light text-dark border">Stock:
+									{{ p.stock }}</span>
+							</div>
+
+							<div class="mt-4 d-grid gap-2">
+								<a href="{{ path('app_produit_show', {'id': p.id}) }}" class="btn btn-outline-primary btn-sm">
+									<i class="fas fa-eye me-1"></i>
+									Détails
+								</a>
+								<a href="{{ path('cart_add', {'id': p.id}) }}" class="btn btn-primary rounded-pill px-3 fw-semibold shadow-sm">
+									<i class="fas fa-shopping-cart me-2"></i>
+									Ajouter au panier
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			{% else %}
+				<div class="col-12 text-center">
+					<div class="alert alert-info">Aucun produit trouvé.</div>
+				</div>
+			{% endfor %}
+		</div>
+		<div class="d-flex justify-content-center mt-5">
+			<nav aria-label="Page navigation">
+				<ul
+					class="pagination pagination-md justify-content-center">
+
+					{# 1. زر الصفحة السابقة (Précédent) #}
+					{% if produits.currentPageNumber > 1 %}
+						<li class="page-item">
+							<a class="page-link shadow-sm" href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': produits.currentPageNumber - 1})) }}">
+								<i class="fas fa-chevron-left"></i>
+							</a>
+						</li>
+					{% else %}
+						<li class="page-item disabled">
+							<span class="page-link opacity-50">
+								<i class="fas fa-chevron-left"></i>
+							</span>
+						</li>
+					{% endif %}
+
+					{# 2. أرقام الصفحات الديناميكية #}
+					{% for page in 1..produits.pageCount %}
+						<li class="page-item {{ page == produits.currentPageNumber ? 'active' : '' }}">
+							<a class="page-link shadow-sm" href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': page})) }}">
+								{{ page }}
+							</a>
+						</li>
+					{% endfor %}
+
+					{# 3. زر الصفحة التالية (Suivant) #}
+					{% if produits.currentPageNumber < produits.pageCount %}
+						<li class="page-item">
+							<a class="page-link shadow-sm" href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': produits.currentPageNumber + 1})) }}">
+								<i class="fas fa-chevron-right"></i>
+							</a>
+						</li>
+					{% else %}
+						<li class="page-item disabled">
+							<span class="page-link opacity-50">
+								<i class="fas fa-chevron-right"></i>
+							</span>
+						</li>
+					{% endif %}
+
+				</ul>
+			</nav>
+		</div>
+	</div>
+</div>{% endblock %}

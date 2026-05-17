@@ -1,0 +1,7 @@
+knp_paginator:
+    page_range: 5
+    default_options:
+        page_name: page
+    template:
+        # المسار الصحيح للنسخة الجديدة هو هكا:
+        pagination: "@KnpPaginator/Pagination/sliding.html.twig"

@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit PaiementCarte{% endblock %}
+
+{% block body %}
+    <h1>Edit PaiementCarte</h1>
+
+    {{ include('paiement_carte/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_paiement_carte_index') }}">back to list</a>
+
+    {{ include('paiement_carte/_delete_form.html.twig') }}
+{% endblock %}

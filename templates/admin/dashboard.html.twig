@@ -1,0 +1,95 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content %}
+    <div style="padding: 1.5rem;">
+
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:1.2rem; margin-bottom:2rem;">
+
+            <div style="background:#6366f1; color:#fff; border-radius:12px; padding:1.5rem; box-shadow:0 4px 15px rgba(99,102,241,.3);">
+                <div style="font-size:2rem;">👥</div>
+                <div style="font-size:2rem; font-weight:700;">{{ totalClients }}</div>
+                <div style="opacity:.85;">Clients</div>
+            </div>
+
+            <div style="background:#10b981; color:#fff; border-radius:12px; padding:1.5rem; box-shadow:0 4px 15px rgba(16,185,129,.3);">
+                <div style="font-size:2rem;">🛒</div>
+                <div style="font-size:2rem; font-weight:700;">{{ totalCommandes }}</div>
+                <div style="opacity:.85;">Commandes</div>
+            </div>
+
+            <div style="background:#f59e0b; color:#fff; border-radius:12px; padding:1.5rem; box-shadow:0 4px 15px rgba(245,158,11,.3);">
+                <div style="font-size:2rem;">💰</div>
+                <div style="font-size:2rem; font-weight:700;">{{ chiffreAffaires|number_format(2, ',', ' ') }} TND</div>
+                <div style="opacity:.85;">Chiffre d'affaires</div>
+            </div>
+
+            <div style="background:#ec4899; color:#fff; border-radius:12px; padding:1.5rem; box-shadow:0 4px 15px rgba(236,72,153,.3);">
+                <div style="font-size:2rem;">🏆</div>
+                <div style="font-size:1.2rem; font-weight:700;">
+                    {% if produitPlusVendu %}
+                        {{ produitPlusVendu.nomProduit }}
+                        <div style="font-size:.85rem; opacity:.85;">{{ produitPlusVendu.totalVendu }} unités vendues</div>
+                    {% else %}
+                        Aucune vente
+                    {% endif %}
+                </div>
+                <div style="opacity:.85;">Produit le plus vendu</div>
+            </div>
+
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+
+            <div style="background:#fff; border-radius:12px; padding:1.5rem; box-shadow:0 2px 8px rgba(0,0,0,.08);">
+                <h3 style="margin-top:0; font-size:1rem; color:#374151;">📦 Commandes par mois</h3>
+                <canvas id="chartCommandes" height="200"></canvas>
+            </div>
+
+            <div style="background:#fff; border-radius:12px; padding:1.5rem; box-shadow:0 2px 8px rgba(0,0,0,.08);">
+                <h3 style="margin-top:0; font-size:1rem; color:#374151;">💵 Chiffre d'affaires par mois</h3>
+                <canvas id="chartCA" height="200"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const labels = {{ labels|raw }};
+        const dataCommandes = {{ dataCommandes|raw }};
+        const dataCA = {{ dataCA|raw }};
+
+        new Chart(document.getElementById('chartCommandes'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Commandes',
+                    data: dataCommandes,
+                    backgroundColor: 'rgba(99,102,241,0.7)',
+                    borderRadius: 6,
+                }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+
+        new Chart(document.getElementById('chartCA'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'CA (TND)',
+                    data: dataCA,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16,185,129,0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#10b981',
+                }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+{% endblock %}

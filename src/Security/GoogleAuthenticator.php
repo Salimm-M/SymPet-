@@ -49,6 +49,8 @@ class GoogleAuthenticator extends OAuth2Authenticator
                     $user = new User();
                     $user->setEmail($email);
                     $user->setNom($googleUser->getName());
+                    $user->setPrenom($googleUser->getLastName());
+                    $user->setPassword(bin2hex(random_bytes(16)));
 
                     $this->em->persist($user);
                     $this->em->flush();
