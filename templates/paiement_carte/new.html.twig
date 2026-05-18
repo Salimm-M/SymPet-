@@ -21,12 +21,12 @@
 						<i class="fas fa-credit-card text-secondary me-2"></i>
 						Passerelle Carte
 					</h3>
-					<p class="text-muted">Montant :
-						<span class="fw-bold text-dark">{{ commande.total }}
-							DT</span>
-					</p>
+					<p class="fw-bold text-dark">Montant :
+						{{ totalAvecLivraison is defined ? totalAvecLivraison : commande.total }}
+						DT</p>
 
 					<form method="POST" action="{{ path('app_paiement_carte', {'id': commande.id}) }}">
+						<input type="hidden" name="frais_livraison" value="{{ fraisLivraison }}">
 						<div class="mb-3">
 							<label class="form-label fw-semibold">Numéro de carte (16 chiffres)</label>
 							<input type="text" name="numero_carte" class="form-control rounded-3" placeholder="1111222233334444" value="{{ app.request.request.get('numero_carte') }}">

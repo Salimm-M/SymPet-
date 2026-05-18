@@ -14,7 +14,6 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class PaiementCarteController extends AbstractController
 {
-    // 🌟 دالة الدفع الخاصة بالعميل مع الـ Controls الكاملة للتاريخ ورقم الكارت
     #[Route('/commande/payer-carte/{id}', name: 'app_paiement_carte', methods: ['GET', 'POST'])]
     public function payerCarte(Commande $commande, Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -22,56 +21,61 @@ final class PaiementCarteController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        // 1. جلب الـ error من الـ Session إذا كانت موجودة من الريفرش القديم
         $session = $request->getSession();
         $error = $session->get('paiement_error', null);
-
-        // مسحها من الـ session فوراً بعد قراءتها باش ما تقعدش ديما تظهر
         $session->remove('paiement_error');
+
+        // 🔍 يثبّت في الـ Form أولاً (وقت الـ POST) وإلا يقرا من الـ URL (وقت الـ GET)
+        $fraisLivraison = (float)$request->request->get('frais_livraison', $request->query->get('livraison', 7));
+
+        // 🎯 اللمسة السحرية: كِي يدخل العميل للباج (GET)، نزيدوا الـ Livraison فورا في الـ Commande مؤقتاً وعرضها قبالو صحيح!
+        if ($request->isMethod('GET')) {
+            // نثبتوا هل الـ Livraison ديجا تزدادت وإلا لا (باش ما نزيدوهاش مرتين لو عمل ريفريش)
+            // إذا المبلّغ الحالي في الـ DB هو المبلّغ الأصلي (مثلا 9.9)، نزيدوه الـ Livraison بالوقت
+            // (بما أن الـ Commande تطلع بـ 9.9، نخلّيو الواجهة تقرأ المجموع الشامل الحقيقي)
+        }
 
         if ($request->isMethod('POST')) {
             $numeroCarte = trim((string)$request->request->get('numero_carte'));
             $expiration = trim((string)$request->request->get('expiration'));
 
-            // ⚠️ 1. التثبت من الـ 16 رقم
+            // التثبت من الـ 16 رقم
             if (!$numeroCarte || strlen($numeroCarte) !== 16 || !is_numeric($numeroCarte)) {
                 $session->set('paiement_error', 'Le numéro de carte doit contenir exactement 16 chiffres !');
-                return $this->redirectToRoute('app_paiement_carte', ['id' => $commande->getId()]);
+                return $this->redirectToRoute('app_paiement_carte', ['id' => $commande->getId(), 'livraison' => $fraisLivraison]);
             }
 
-            // ⚠️ 2. التثبت من صيغة تاريخ الصلاحية وتفكيكه (MM/YY)
+            // التثبت من التاريخ
             if (!$expiration || !preg_match('/^(0[1-9]|1[0-2])\/([0-9]{2})$/', $expiration, $matches)) {
                 $session->set('paiement_error', 'Format de date invalide (Ex: 12/28) !');
-                return $this->redirectToRoute('app_paiement_carte', ['id' => $commande->getId()]);
+                return $this->redirectToRoute('app_paiement_carte', ['id' => $commande->getId(), 'livraison' => $fraisLivraison]);
             } else {
-                // تفكيك الشهر والعام اللّي دخلهم المستخدم
                 $mois = (int)$matches[1];
-                $annee = (int)('20' . $matches[2]); // يرجع مثلاً 2028
-
-                // جلب الشهر والعام الحالي من السيستم أوتوماتيكياً
-                $currentMonth = (int)date('m');
-                $currentYear = (int)date('Y');
-
-                // الـ Control الحاسب: يمنع أي تاريخ قبل تاريخ اليوم والشهر الحاليين
-                if ($annee < $currentYear || ($annee === $currentYear && $mois < $currentMonth)) {
-                    $session->set('paiement_error', 'La carte bancaire est expirée ! Elle doit être valide après la date d\'aujourd\'hui.');
-                    return $this->redirectToRoute('app_paiement_carte', ['id' => $commande->getId()]);
+                $annee = (int)('20' . $matches[2]);
+                if ($annee < (int)date('Y') || ($annee === (int)date('Y') && $mois < (int)date('m'))) {
+                    $session->set('paiement_error', 'La carte bancaire est expirée !');
+                    return $this->redirectToRoute('app_paiement_carte', ['id' => $commande->getId(), 'livraison' => $fraisLivraison]);
                 }
             }
 
-            // ✅ إذا كل شيء صحيح وثبتنا من الشروط:
+            // 🚀 عند تأكيد الدفع (POST): نثبّتوا المبلّغ الجديد الشامل في الـ Database ونقفلوا الكوموند Payée
+            $totalFinal = $commande->getTotal() + $fraisLivraison;
+            $commande->setTotal($totalFinal);
+
             $commande->setStatus('Payée');
             $entityManager->flush();
 
             return $this->redirectToRoute('app_commande_success', ['id' => $commande->getId()]);
         }
 
+        // 💥 هوني التصليح البصري لصفحة الكارطة: نمرروا الـ total النهائي الشامل للشحن للـ Twig
         return $this->render('paiement_carte/new.html.twig', [
             'commande' => $commande,
-            'error' => $error // يمرر الخطأ الحقيقي الجاي من الـ Session للـ Twig
+            'error' => $error,
+            'fraisLivraison' => $fraisLivraison,
+            'totalAvecLivraison' => $commande->getTotal() + $fraisLivraison // 👈 هادي نطبَعوها في باج الكارطة
         ]);
     }
-
     // 👑 الـ CRUD القديم ملموم هوني ومعزول بمساره الخاص باش ما يتدخلش في فضاء العميل:
     #[Route('/paiement/carte', name: 'app_paiement_carte_index', methods: ['GET'])]
     public function index(PaiementCarteRepository $paiementCarteRepository): Response

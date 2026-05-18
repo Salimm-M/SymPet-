@@ -4,38 +4,125 @@
 {% endblock %}
 
 {% block body %}
-	<div class="container py-5 text-center">
-		<h2 class="fw-bold text-dark mb-2">Choisir le mode de paiement</h2>
-		<p class="text-muted mb-5">Veuillez sélectionner votre méthode de paiement pour valider la commande de
-			<span class="fw-bold text-primary">{{ colmmanade is defined ? commande.total : '...' }}
-				DT</span>.</p>
+	<div class="container py-5 text-center" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
 
+		<h2 class="fw-bold text-dark mb-2">Finaliser votre commande</h2>
+		<p class="text-muted mb-5 fs-5">
+			Veuillez sélectionner vos options pour valider la commande de
+			<span class="fw-bold text-primary" id="display-final-total">{{ commande is defined ? commande.total : '9.9' }}
+				DT</span>.
+		</p>
+		<div class="row justify-content-center mb-5">
+			<div class="col-md-8">
+				<div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-start">
+					<h5 class="fw-bold text-dark mb-4 d-flex align-items-center gap-2">
+						<i class="fas fa-truck text-primary"></i>
+						Mode de Livraison
+					</h5>
+
+					<div class="form-check p-3 rounded-3 border mb-3 d-flex align-items-center justify-content-between hover-bg-light" style="cursor: pointer;">
+						<div>
+							<input class="form-check-input ms-0 me-3 shipping-radio" type="radio" name="shippingMethod" id="deliveryStandard" value="7" checked>
+							<label class="form-check-label fw-semibold text-dark" style="cursor: pointer;" for="deliveryStandard">
+								Livraison Standard à domicile
+							</label>
+							<small class="text-muted d-block ms-4">Livraison sous 2 à 3 jours ouvrables</small>
+						</div>
+						<span class="fw-bold text-success">+ 7.0 DT</span>
+					</div>
+
+					<div class="form-check p-3 rounded-3 border d-flex align-items-center justify-content-between hover-bg-light" style="cursor: pointer;">
+						<div>
+							<input class="form-check-input ms-0 me-3 shipping-radio" type="radio" name="shippingMethod" id="deliveryExpress" value="12">
+							<label class="form-check-label fw-semibold text-dark" style="cursor: pointer;" for="deliveryExpress">
+								Livraison Express (Prioritaire) 🚀
+							</label>
+							<small class="text-muted d-block ms-4">Livraison garantie sous 24h chrono</small>
+						</div>
+						<span class="fw-bold text-primary">+ 12.0 DT</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<h5 class="fw-bold text-dark mb-4 text-center">
+			<i class="fas fa-credit-card text-primary me-2"></i>
+			Mode de Paiement</h5>
 		<div class="row justify-content-center gap-4">
+
 			<div class="col-md-4">
-				<div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white hover-shadow">
+				<div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white hover-shadow transition-card">
 					<div class="mb-3 text-secondary">
 						<i class="fas fa-credit-card fa-3x"></i>
 					</div>
 					<h4 class="fw-bold text-dark">Paiement par Carte</h4>
 					<p class="text-muted small">Payer via notre passerelle de carte bancaire classique.</p>
-					<a href="{{ path('app_paiement_carte', {'id': commande.id}) }}" class="btn btn-outline-secondary w-100 rounded-pill fw-semibold mt-3">
+					<a href="#" id="btn-pay-carte" class="btn btn-outline-secondary w-100 rounded-pill fw-semibold mt-3">
 						Sélectionner
 					</a>
 				</div>
 			</div>
 
 			<div class="col-md-4">
-				<div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white hover-shadow border border-primary border-2">
+				<div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white hover-shadow border border-primary border-2 transition-card">
 					<div class="mb-3 text-primary">
 						<i class="fab fa-cc-stripe fa-3x"></i>
 					</div>
 					<h4 class="fw-bold text-dark">Paiement Stripe</h4>
 					<p class="text-muted small">Option recommandée. Paiement sécurisé à distance via Stripe.</p>
-					<a href="{{ path('app_paiement_stripe', {'id': commande.id}) }}" class="btn btn-primary w-100 rounded-pill fw-semibold mt-3">
+					<a href="#" id="btn-pay-stripe" class="btn btn-primary w-100 rounded-pill fw-semibold mt-3">
 						Payer avec Stripe
 					</a>
 				</div>
 			</div>
+
 		</div>
 	</div>
+
+	<script>
+		document.addEventListener("DOMContentLoaded", function () {
+const shippingRadios = document.querySelectorAll('.shipping-radio');
+const displayTotal = document.getElementById('display-final-total');
+const btnCarte = document.getElementById('btn-pay-carte');
+const btnStripe = document.getElementById('btn-pay-stripe');
+
+// قراءة السعر الأساسي ومسارات الروابط الجاية من الـ Symfony بالوقت
+const baseTotal = parseFloat("{{ commande is defined ? commande.total : '75' }}");
+const cmdId = "{{ commande is defined ? commande.id : '0' }}";
+
+function calculateAndLink() { // 1. قراءة قيمة الشحن المحددة (7 أو 12)
+const selectedShippingFee = parseFloat(document.querySelector('input[name="shippingMethod"]:checked').value);
+
+// 2. حساب المجموع الجديد وعرضه في الواجهة قبال العميل
+const finalTotal = baseTotal + selectedShippingFee;
+displayTotal.textContent = finalTotal.toFixed(1) + " DT";
+
+// 💥 تحديث الـ href للمسار المباشر الصحيح اللّي يقرأ الـ livraison
+btnCarte.setAttribute('href', `/commande/payer-carte/${cmdId}?livraison=${selectedShippingFee}`);
+btnStripe.setAttribute('href', `/commande/payer-stripe/${cmdId}?livraison=${selectedShippingFee}`);
+}
+
+// الاستماع لأي تغيير في خيارات الشحن
+shippingRadios.forEach(radio => {
+radio.addEventListener('change', calculateAndLink);
+});
+
+// تشغيل الدالة أول ما الباج تتحل أوتوماتيكياً
+calculateAndLink();
+});
+	</script>
+
+	<style>
+		.hover-bg-light:hover {
+			background-color: #f8f9fa !important;
+			transition: background 0.2s ease;
+		}
+		.transition-card {
+			transition: transform 0.3s ease, box-shadow 0.3s ease;
+		}
+		.transition-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08) !important;
+		}
+	</style>
 {% endblock %}

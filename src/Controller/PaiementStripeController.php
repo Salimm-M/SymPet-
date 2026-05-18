@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class PaiementStripeController extends AbstractController
 {
-    // 🌟 خرجناها البرة وعطيناها مسار مباشر وفريد يخدم بالـ Session
+    // 🌟 دالة الدفع الـ Stripe مع زيادة الـ Livraison الحقيقية تلقائياً 🚚
     #[Route('/commande/payer-stripe/{id}', name: 'app_paiement_stripe', methods: ['GET', 'POST'])]
     public function payerStripe(Commande $commande, Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -22,23 +22,27 @@ final class PaiementStripeController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        // 1. جلب الـ error من الـ Session إذا كانت موجودة
+        // 1. جلب الـ error من الـ Session
         $session = $request->getSession();
         $error = $session->get('stripe_error', null);
-
-        // مسحها من الـ session فوراً بعد قراءتها
         $session->remove('stripe_error');
+
+        // 🔍 قراءة قيمة الـ Livraison الجاية من الـ URL (إذا مالقاهاش يحط 7 كـ défaut)
+        $fraisLivraison = (float)$request->query->get('livraison', 7);
 
         if ($request->isMethod('POST')) {
             $numeroStripe = str_replace(' ', '', (string)$request->request->get('numero_stripe'));
 
-            // ⚠️ Control Stripe: لا يقبل إلا بطاقة الاختبار الرسمية لـ Stripe
+            // ⚠️ Control Stripe: لا يقبل إلا بطاقة الاختبار الرسمية
             if ($numeroStripe !== '4242424242424242') {
                 $session->set('stripe_error', 'Carte Stripe refusée ! Veuillez utiliser la carte de test officielle (4242 4242 4242 4242).');
-                return $this->redirectToRoute('app_paiement_stripe', ['id' => $commande->getId()]);
+                return $this->redirectToRoute('app_paiement_stripe', ['id' => $commande->getId(), 'livraison' => $fraisLivraison]);
             }
 
-            // ✅ إذا الكارطة صحيحة:
+            // ✅ إذا الكارطة صحيحة: نزيد الـ Livraison على الـ Total الأصلي ونسجلوه في الـ DB
+            $totalFinal = $commande->getTotal() + $fraisLivraison;
+            $commande->setTotal($totalFinal);
+
             $commande->setStatus('Payée');
             $entityManager->flush();
 
@@ -47,7 +51,8 @@ final class PaiementStripeController extends AbstractController
 
         return $this->render('paiement_stripe/new.html.twig', [
             'commande' => $commande,
-            'error' => $error // 👈 مررنا الخطأ المباشر
+            'error' => $error,
+            'fraisLivraison' => $fraisLivraison // ممررة للـ Twig زادة
         ]);
     }
 

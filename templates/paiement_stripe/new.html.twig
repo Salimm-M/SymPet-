@@ -1,38 +1,41 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
-    <div class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-md-5">
+	<div class="container py-5">
+		<div class="row justify-content-center">
+			<div
+				class="col-md-5">
 
-                {# 🔔 طباعة الـ Error مباشرة بوضوح تام عند الغلط #}
-                {% if error %}
-                    <div class="alert alert-danger rounded-4 p-3 mb-3 d-flex align-items-center border-0 shadow-sm">
-                        <i class="fas fa-exclamation-circle text-danger me-2 fs-5"></i>
-                        <div class="fw-semibold text-danger">{{ error }}</div>
-                    </div>
-                {% endif %}
+				{# 🔔 طباعة الـ Error مباشرة بوضوح تام عند الغلط #}
+				{% if error %}
+					<div class="alert alert-danger rounded-4 p-3 mb-3 d-flex align-items-center border-0 shadow-sm">
+						<i class="fas fa-exclamation-circle text-danger me-2 fs-5"></i>
+						<div class="fw-semibold text-danger">{{ error }}</div>
+					</div>
+				{% endif %}
 
-                <div class="card border-0 shadow rounded-4 p-4 bg-white border border-primary border-2">
-                    <h3 class="fw-bold text-primary mb-3">
-                        <i class="fab fa-cc-stripe me-2"></i>
-                        Passerelle Stripe
-                    </h3>
-                    <p class="text-muted">Montant :
-                        <span class="fw-bold text-primary">{{ commande.total }} DT</span>
-                    </p>
+				<div class="card border-0 shadow rounded-4 p-4 bg-white border border-primary border-2">
+					<h3 class="fw-bold text-primary mb-3">
+						<i class="fab fa-cc-stripe me-2"></i>
+						Passerelle Stripe
+					</h3>
+					<p class="text-muted">Montant :
+						<span class="fw-bold text-primary">{{ commande.total }}
+							DT</span>
+					</p>
 
-                    <form method="POST" action="{{ path('app_paiement_stripe', {'id': commande.id}) }}">
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Numéro de carte Stripe Test</label>
-                            <input type="text" name="numero_stripe" class="form-control rounded-3" placeholder="4242 4242 4242 4242" value="{{ app.request.request.get('numero_stripe') }}">
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100 rounded-pill fw-semibold mt-2 py-2">
-                            Payer via Stripe
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+					<form method="POST" action="{{ path('app_paiement_stripe', {'id': commande.id}) }}">
+						<input type="hidden" name="frais_livraison" value="{{ fraisLivraison }}">
+						<div class="mb-3">
+							<label class="form-label fw-semibold">Numéro de carte Stripe Test</label>
+							<input type="text" name="numero_stripe" class="form-control rounded-3" placeholder="4242 4242 4242 4242" value="{{ app.request.request.get('numero_stripe') }}">
+						</div>
+						<button type="submit" class="btn btn-primary w-100 rounded-pill fw-semibold mt-2 py-2">
+							Payer via Stripe
+						</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
 {% endblock %}
