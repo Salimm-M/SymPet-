@@ -12,7 +12,6 @@
 		<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
 
 		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
 		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"> {% block stylesheets %}{% endblock %}
 
 		{% block javascripts %}
@@ -35,7 +34,7 @@
 			<div class="container">
 				<a class="navbar-brand fw-bold fs-4 text-dark" href="{{ path('app_produit_vitrine') }}">
 					<span class="text-primary">✨</span>
-					MyShop
+					SymPet
 				</a>
 
 				<button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -58,6 +57,11 @@
 								<i class="fas fa-user-circle me-1 text-primary"></i>
 								{{ app.user.prenom ?: app.user.email }}
 							</span>
+
+							<a href="{{ path('app_commande_mes_commandes') }}" class="nav-link text-dark fw-semibold me-2">
+								<i class="fas fa-list-alt me-1 text-secondary"></i>
+								Mes Commandes
+							</a>
 
 							<a href="{{ path('app_panier_index') }}" class="btn btn-primary rounded-pill px-4 position-relative d-flex align-items-center gap-2 shadow-sm">
 								<i class="fas fa-shopping-basket"></i>
@@ -91,5 +95,147 @@
 		{% block body %}{% endblock %}
 
 		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+		<div id="sympet-chatbot-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 10000; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+
+			<button id="chatbot-toggle-btn" style="width: 60px; height: 60px; border-radius: 50%; background: #0d6efd; border: none; color: white; font-size: 26px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; transition: transform 0.3s; outline: none;">
+				🐾
+			</button>
+
+			<div id="chatbot-box" style="display: none; width: 350px; height: 450px; background: white; border-radius: 16px; box-shadow: 0 5px 25px rgba(0,0,0,0.15); border: 1px solid #eee; overflow: hidden; position: absolute; bottom: 75px; right: 0; flex-direction: column;">
+
+				<div style="background: #0d6efd; color: white; padding: 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
+					<span>SymPet AI Assistant 🐕🐈</span>
+					<span id="chatbot-close" style="cursor: pointer; font-size: 22px; line-height: 20px;">&times;</span>
+				</div>
+
+				<div id="chatbot-messages" style="flex-grow: 1; padding: 15px; overflow-y: auto; background: #f8f9fa; font-size: 14px; display: flex; flex-direction: column; gap: 10px;">
+					<div style="background: #e9ecef; color: #333; padding: 10px; border-radius: 12px; max-width: 85%; align-self: flex-start; line-height: 1.4;">
+						Bonjour ! 🐾 Je suis l'assistant intelligent de SymPet. Comment puis-je vous aider à prendre soin de votre animal aujourd'hui ? (Nourriture, Accessoires, Conseils...)
+					</div>
+				</div>
+
+				<div style="padding: 10px; border-top: 1px solid #eee; display: flex; gap: 5px; background: white;">
+					<input type="text" id="chatbot-input" placeholder="Posez votre question..." style="flex-grow: 1; border: 1px solid #ccc; padding: 8px 12px; border-radius: 20px; outline: none; font-size: 14px;">
+					<button id="chatbot-send" style="background: #0d6efd; color: white; border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+						<i class="fas fa-paper-plane" style="font-size: 14px;"></i>
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			document.addEventListener("DOMContentLoaded", function () {
+const toggleBtn = document.getElementById('chatbot-toggle-btn');
+const chatBox = document.getElementById('chatbot-box');
+const closeBtn = document.getElementById('chatbot-close');
+const chatInput = document.getElementById('chatbot-input');
+const sendBtn = document.getElementById('chatbot-send');
+const messagesContainer = document.getElementById('chatbot-messages');
+
+toggleBtn.addEventListener('click', () => {
+if (chatBox.style.display === 'none' || chatBox.style.display === '') {
+chatBox.style.display = 'flex';
+toggleBtn.style.transform = 'scale(0.9) rotate(90deg)';
+} else {
+chatBox.style.display = 'none';
+toggleBtn.style.transform = 'scale(1) rotate(0deg)';
+}
+});
+
+closeBtn.addEventListener('click', () => {
+chatBox.style.display = 'none';
+toggleBtn.style.transform = 'scale(1) rotate(0deg)';
+});
+
+function sendMessage() {
+const text = chatInput.value.trim();
+if (! text) 
+return;
+
+
+const userDiv = document.createElement('div');
+userDiv.style = "background: #0d6efd; color: white; padding: 10px; border-radius: 12px; max-width: 85%; align-self: flex-end; line-height: 1.4;";
+userDiv.textContent = text;
+messagesContainer.appendChild(userDiv);
+chatInput.value = '';
+messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+setTimeout(() => {
+const botDiv = document.createElement('div');
+botDiv.style = "background: #e9ecef; color: #333; padding: 10px; border-radius: 12px; max-width: 85%; align-self: flex-start; line-height: 1.4;";
+
+const lowerText = text.toLowerCase();
+let response = "Je ne suis pas sûr de comprendre. Pouvez-vous préciser votre demande pour votre animal ? 🐾";
+let filterValue = "";
+
+// 1️⃣ فرضية 1: المرض والمعدة Fragile (القديمة)
+if (lowerText.includes('malade') || lowerText.includes('ventre') || lowerText.includes('estomac') || lowerText.includes('مريض')) {
+response = "Oh, pauvre minou ! 😿 Pour les sensibilités digestives ou les estomacs fragiles, je vous oriente vers nos **Croquettes Hypoallergéniques**... 🩺🐾";
+filterValue = "Hypoallergénique";
+
+// 2️⃣ فرضية 2: الحيوان سمين (Surpoids / Régime)
+} else if (lowerText.includes('gros') || lowerText.includes('obèse') || lowerText.includes('regime') || lowerText.includes('poids') || lowerText.includes('سمين')) {
+response = "Pour aider votre compagnon à retrouver sa ligne et rester en bonne santé, voici nos **Croquettes Light** allégées en matières grasses ! ⚖️🐕";
+filterValue = "Light Chien";
+
+// 3️⃣ فرضية 3: النظافة والدوش (Hygiène / Odeur)
+} else if (lowerText.includes('laver') || lowerText.includes('douche') || lowerText.includes('sale') || lowerText.includes('odeur') || lowerText.includes('نظافة')) {
+response = "Pour un pelage propre, brillant et qui sent bon, je vous dirige immédiatement vers notre **Shampooing Doux** bio à l'aloe vera ! 🧼🧴";
+filterValue = "Shampooing";
+
+// 4️⃣ فرضية 4: جرو صغير أو هرّة صغيرة (Chiot / Chaton / Bébé)
+} else if (lowerText.includes('bebe') || lowerText.includes('chiot') || lowerText.includes('chaton') || lowerText.includes('صغير')) {
+response = "Bienvenue au petit nouveau ! 🍼 Pour sa croissance, je vous oriente vers notre **Lait Maternisé** complet pour bébés animaux !";
+filterValue = "Lait Maternisé";
+
+// 5️⃣ فرضية 5: الحشرات والبراغيث (Puces / Tiques)
+} else if (lowerText.includes('puce') || lowerText.includes('pique') || lowerText.includes('gratte') || lowerText.includes('برغوث')) {
+response = "Attention aux parasites ! 🕷️ Je vous conseille notre **Collier Anti-Puces** haute protection efficace pendant 8 mois ! 🎯";
+filterValue = "Anti-Puces";
+
+// 6️⃣ فرضية 6: الحيوان قلق ومقلق (Ennui / Stress)
+} else if (lowerText.includes('ennuie') || lowerText.includes('stresse') || lowerText.includes('jouer') || lowerText.includes('فادد')) {
+response = "Il a besoin de se dépenser et de stimuler son intelligence ! Voici nos meilleurs **Jouets Interactifs** et pointeurs laser ! 🧸⚡";
+filterValue = "Labyrinthe";
+
+// 7️⃣ الحالات العادية (ماكلة وأكسسوارات عامة)
+} else if (lowerText.includes('nourriture') || lowerText.includes('manger') || lowerText.includes('croquette')) {
+response = "Je vous oriente immédiatement vers notre rayon Alimentation... 🥩";
+filterValue = "Croquettes";
+} else if (lowerText.includes('accessoire') || lowerText.includes('laisse') || lowerText.includes('arbre')) {
+response = "Je vous dirige vers nos meilleurs Accessoires et équipements... 🎒";
+filterValue = "Laisse";
+} else if (lowerText.includes('merci') || lowerText.includes('bonjour') || lowerText.includes('salut')) {
+response = "Avec grand plaisir ! 🐾 L'équipe SymPet est toujours là pour vous. Que souhaitez-vous savoir d'autre ?";
+}
+
+// 🚀 تنفيذ الفلترة التلقائية والـ Auto-submit إذا تطابق الفرضية
+botDiv.innerHTML = response;
+messagesContainer.appendChild(botDiv);
+messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+if (filterValue !== "") {
+setTimeout(() => {
+const searchInput = document.querySelector('input[name="search"]') || document.getElementById('search-input');
+if (searchInput) {
+searchInput.value = filterValue;
+if (searchInput.form) 
+searchInput.form.submit();
+
+}
+}, 1500);
+}
+}, 500);
+}
+
+sendBtn.addEventListener('click', sendMessage);
+chatInput.addEventListener('keypress', (e) => {
+if (e.key === 'Enter') 
+sendMessage();
+
+});
+});
+		</script>
 	</body>
 </html>

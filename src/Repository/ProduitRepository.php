@@ -40,4 +40,26 @@ class ProduitRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
+    // src/Repository/ProduitRepository.php
+
+public function searchProducts(?string $searchTerm, ?int $categorieId): array
+{
+    $qb = $this->createQueryBuilder('p')
+        ->leftJoin('p.categorie', 'c') // نربطو جدول المنتجات بجدول الـ Categorie
+        ->addSelect('c');
+
+    // 1. إذا المستخدم كتب اسم المنتج
+    if ($searchTerm) {
+        $qb->andWhere('p.nom LIKE :term')
+           ->setParameter('term', '%'.$searchTerm.'%');
+    }
+
+    // 2. إذا المستخدم اختار catégorie معينة
+    if ($categorieId) {
+        $qb->andWhere('c.id = :catId')
+           ->setParameter('catId', $categorieId);
+    }
+
+    return $qb->getQuery()->getResult();
+}
 }

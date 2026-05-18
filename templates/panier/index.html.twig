@@ -4,89 +4,120 @@
 {% endblock %}
 
 {% block body %}
-	<div class="container py-5">
+	<div class="container py-5" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
 
-		<div class="d-flex justify-content-between align-items-center mb-4">
-			<h1 class="fw-bold text-dark">
-				<i class="fas fa-shopping-cart text-primary me-2"></i>
-				Mon Panier</h1>
-			<a href="{{ path('app_produit_vitrine') }}" class="btn btn-outline-primary rounded-pill px-4 fw-semibold">
-				<i class="fas fa-arrow-left me-2"></i>
-				Continuer mes achats
-			</a>
-		</div>
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show rounded-pill px-4 mb-4 shadow-sm fw-semibold animate__animated animate__fadeIn" role="alert">
+					<i class="fas {{ label == 'danger' ? 'fa-exclamation-circle text-danger' : 'fa-check-circle text-success' }} me-2"></i>
+					{{ message }}
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+			{% endfor %}
+		{% endfor %}
+		<div class="container py-5" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
 
-		<div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
-			<table class="table table-hover align-middle mb-0">
-				<thead class="table-light text-secondary">
-					<tr>
-						<th class="ps-4">Produit</th>
-						<th>Prix</th>
-						<th>Quantité</th>
-						<th>Total</th>
-						<th class="text-end pe-4">Actions</th>
-					</tr>
-				</thead>
-				<tbody>
+			<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+				<h1 class="fw-bold text-dark mb-0">
+					<i class="fas fa-shopping-cart text-primary me-2"></i>
+					Mon Panier
+				</h1>
+				<div class="d-flex align-items-center gap-2">
 					{% if panier and panier.lignePaniers|length > 0 %}
-						{% for ligne in panier.lignePaniers %}
+						<a href="{{ path('cart_clear') }}" class="btn btn-outline-danger rounded-pill px-4 fw-semibold shadow-sm d-inline-flex align-items-center gap-2" onclick="return confirm('Voulez-vous vraiment vider tout votre panier ? 🐾');">
+							<i class="fas fa-trash-alt"></i>
+							Vider le panier
+						</a>
+					{% endif %}
+
+					<a href="{{ path('app_produit_vitrine') }}" class="btn btn-outline-primary rounded-pill px-4 fw-semibold shadow-sm d-inline-flex align-items-center gap-2">
+						<i class="fas fa-arrow-left"></i>
+						Continuer mes achats
+					</a>
+				</div>
+			</div>
+
+			<div id="panier-card-holder" class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+				<table class="table table-hover align-middle mb-0">
+					<thead class="table-light text-secondary">
+						<tr>
+							<th class="ps-4 py-3">Produit</th>
+							<th class="py-3">Prix</th>
+							<th class="py-3">Quantité</th>
+							<th class="py-3">Total</th>
+							<th class="text-end pe-4 py-3">Actions</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% if panier and panier.lignePaniers|length > 0 %}
+							{% for ligne in panier.lignePaniers %}
+								<tr>
+									<td class="ps-4">
+										<span class="fw-semibold text-dark fs-5">{{ ligne.produit.nom }}</span>
+									</td>
+
+									<td class="text-muted">{{ ligne.produit.prix }}
+										DT</td>
+
+									<td>
+										<div class="d-inline-flex align-items-center gap-2 bg-light rounded-pill p-1 border">
+											<a href="{{ path('cart_decrement', {'id': ligne.produit.id}) }}" class="btn btn-sm btn-white text-dark rounded-circle border shadow-sm px-2 py-1 bg-white">
+												<i class="fas fa-minus fa-xs"></i>
+											</a>
+
+											<span class="fw-bold px-2 text-dark fs-6">{{ ligne.quantite }}</span>
+
+											<a href="{{ path('cart_increment', {'id': ligne.produit.id}) }}" class="btn btn-sm btn-white text-dark rounded-circle border shadow-sm px-2 py-1 bg-white">
+												<i class="fas fa-plus fa-xs"></i>
+											</a>
+										</div>
+									</td>
+
+									<td class="fw-bold text-primary fs-5">
+										{{ ligne.produit.prix * ligne.quantite }}
+										DT
+									</td>
+
+									<td class="text-end pe-4">
+										<a href="{{ path('cart_remove', {'id': ligne.id}) }}" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold">
+											<i class="fas fa-trash-alt me-1"></i>
+											Supprimer
+										</a>
+									</td>
+								</tr>
+							{% endfor %}
+						{% else %}
 							<tr>
-								<td class="ps-4">
-									<span class="fw-semibold text-dark fs-5">{{ ligne.produit.nom }}</span>
-								</td>
-
-								<td class="text-muted">{{ ligne.produit.prix }}
-									DT</td>
-
-								<td>
-									<span class="badge bg-light text-dark border px-3 py-2 fs-6">{{ ligne.quantite }}</span>
-								</td>
-
-								<td class="fw-bold text-primary fs-5">
-									{{ ligne.produit.prix * ligne.quantite }}
-									DT
-								</td>
-
-								<td class="text-end pe-4">
-									<a href="{{ path('cart_remove', {'id': ligne.id}) }}" class="btn btn-outline-danger btn-sm rounded-pill px-3">
-										<i class="fas fa-trash-alt me-1"></i>
-										Supprimer
+								<td colspan="5" class="text-center py-5 text-muted">
+									<i class="fas fa-shopping-basket fa-3x mb-3 d-block text-secondary"></i>
+									<span class="fs-5 d-block mb-3">Votre panier est encore vide.</span>
+									<a href="{{ path('app_produit_vitrine') }}" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+										Découvrir nos products
 									</a>
 								</td>
 							</tr>
-						{% endfor %}
-					{% else %}
-						<tr>
-							<td colspan="5" class="text-center py-5 text-muted">
-								<i class="fas fa-shopping-basket fa-3x mb-3 d-block text-secondary"></i>
-								<span class="fs-5 d-block mb-3">Votre panier est encore vide.</span>
-								<a href="{{ path('app_produit_vitrine') }}" class="btn btn-primary rounded-pill px-4">
-									Découvrir nos produits
-								</a>
-							</td>
-						</tr>
-					{% endif %}
-				</tbody>
-			</table>
-		</div>
+						{% endif %}
+					</tbody>
+				</table>
+			</div>
 
-		{% if totalGeneral is defined and totalGeneral > 0 %}
-			<div class="card border-0 shadow-sm rounded-4 mt-4 bg-white p-4">
-				<div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-					<div>
-						<h5 class="text-muted mb-1">Montant total à payer :</h5>
-						<h2 class="text-primary fw-bold mb-0">{{ totalGeneral }}
-							DT</h2>
-					</div>
-					<div>
-						<a href="#" class="btn btn-success btn-lg rounded-pill px-5 fw-semibold shadow-sm">
-							<i class="fas fa-check-circle me-2"></i>
-							Passer la commande
-						</a>
+			{% if totalGeneral is defined and totalGeneral > 0 %}
+				<div id="total-container" class="card border-0 shadow-sm rounded-4 mt-4 bg-white p-4">
+					<div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+						<div>
+							<h5 class="text-muted mb-1">Montant total à payer :</h5>
+							<h2 class="text-primary fw-bold mb-0">{{ totalGeneral }}
+								DT</h2>
+						</div>
+						<div>
+							<a href="{{ path('app_commande_valider') }}" class="btn btn-success btn-lg rounded-pill px-5 fw-semibold shadow-sm d-inline-flex align-items-center gap-2">
+								<i class="fas fa-check-circle fs-5"></i>
+								Passer la commande
+							</a>
+						</div>
 					</div>
 				</div>
-			</div>
-		{% endif %}
+			{% endif %}
 
-	</div>
-{% endblock %}
+		</div>
+	{% endblock %}

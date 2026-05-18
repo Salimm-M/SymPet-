@@ -4,7 +4,7 @@ namespace App\Service;
 
 use App\Entity\Panier;
 use App\Entity\LignePanier;
-use App\Entity\User; // 👈 تأكد إن السطر هذا موجود
+use App\Entity\User;
 use App\Repository\ProduitRepository;
 use App\Repository\PanierRepository;
 use App\Repository\LignePanierRepository;
@@ -32,17 +32,16 @@ class PanierService {
         $this->security = $security;
     }
 
+    // ➕ دالة الإضافة (أو الترفيع بـ 1)
     public function add(int $produitId): void {
-        /** @var User $user */ // 🌟 السطر السحري هذا يفهّم الـ VS Code ويطفي الأحمر!
+        /** @var User $user */
         $user = $this->security->getUser();
         $produit = $this->produitRepo->find($produitId);
 
         if (!$user || !$produit) return;
 
-        // 1. نثبتو في البانيي
         $panier = $user->getPanier();
 
-        // إذا ما ثماش بانيي، نصنعو واحد "جديد" ونربطوه بالـ User
         if (!$panier) {
             $panier = new Panier();
             $panier->setUser($user);
@@ -50,7 +49,6 @@ class PanierService {
             $this->em->persist($panier);
         }
 
-        // 2. نلوجو على السطر (LignePanier)
         $ligne = $this->ligneRepo->findOneBy([
             'panier' => $panier,
             'produit' => $produit
@@ -69,8 +67,34 @@ class PanierService {
         $this->em->flush();
     }
 
+    // ➖ دالة الإنقاص بـ 1 (التي كانت ناقصة وسكّنت الـ Error 🌟)
+    public function minus(int $produitId): void {
+        /** @var User $user */
+        $user = $this->security->getUser();
+        $produit = $this->produitRepo->find($produitId);
+
+        if (!$user || !$produit) return;
+
+        $panier = $user->getPanier();
+        if (!$panier) return;
+
+        $ligne = $this->ligneRepo->findOneBy([
+            'panier' => $panier,
+            'produit' => $produit
+        ]);
+
+        if ($ligne) {
+            if ($ligne->getQuantite() > 1) {
+                $ligne->setQuantite($ligne->getQuantite() - 1);
+            } else {
+                $this->em->remove($ligne); // لو الكمية 1 ونقصنا، يتفسخ السطر تماماً
+            }
+            $this->em->flush();
+        }
+    }
+
     public function getFullPanier(): ?Panier {
-        /** @var User $user */ // 🌟 زدناها هوني زاد كاحتياط للـ IDE
+        /** @var User $user */
         $user = $this->security->getUser();
         return $user ? $user->getPanier() : null;
     }

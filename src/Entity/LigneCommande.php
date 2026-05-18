@@ -18,11 +18,14 @@ class LigneCommande
 
     #[ORM\Column(nullable: true)]
     private ?float $prix = null;
-    #[ORM\ManyToOne(inversedBy: 'ligneCommandes')]
-private ?Commande $commande = null;
 
-#[ORM\ManyToOne(inversedBy: 'ligneCommandes')]
-private ?Produit $produit = null;
+    #[ORM\ManyToOne(targetEntity: Commande::class, inversedBy: 'ligneCommandes')]
+    #[ORM\JoinColumn(nullable: false)] // اجباري يتقيد الـ commande_id
+    private ?Commande $commande = null;
+
+    #[ORM\ManyToOne(targetEntity: Produit::class)]
+    #[ORM\JoinColumn(nullable: false)] // اجباري يتقيد الـ produit_id
+    private ?Produit $produit = null;
 
     public function getId(): ?int
     {
@@ -37,7 +40,6 @@ private ?Produit $produit = null;
     public function setQuantite(?int $quantite): static
     {
         $this->quantite = $quantite;
-
         return $this;
     }
 
@@ -49,7 +51,30 @@ private ?Produit $produit = null;
     public function setPrix(?float $prix): static
     {
         $this->prix = $prix;
+        return $this;
+    }
 
+    // 🌟 الـ Setters والـ Getters اللي كانوا ناقصين لربط الـ database:
+
+    public function getCommande(): ?Commande
+    {
+        return $this->commande;
+    }
+
+    public function setCommande(?Commande $commande): static
+    {
+        $this->commande = $commande;
+        return $this;
+    }
+
+    public function getProduit(): ?Produit
+    {
+        return $this->produit;
+    }
+
+    public function setProduit(?Produit $produit): static
+    {
+        $this->produit = $produit;
         return $this;
     }
 }

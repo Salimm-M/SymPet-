@@ -5,9 +5,11 @@
 
 {% block body %}
 	<style>
+		/* ☀️ الستايل الافتراضي للوضع المضيء */
 		body {
 			background-color: #f8f9fa;
-		} /* لون خلفية مريح للعين */
+			transition: background-color 0.3s ease, color 0.3s ease;
+		}
 		.product-card {
 			border: none;
 			border-radius: 12px;
@@ -33,103 +35,473 @@
 			color: #2c3e50;
 			font-weight: 800;
 			font-size: 1.2rem;
+			transition: color 0.3s ease;
+		}
+
+		/* 🌙 🌙 التصليح الجذري للـ Dark Mode وتناسق الألوان */
+		body.dark-mode {
+			background-color: #121212 !important;
+			color: #e0e0e0 !important;
+		}
+		body.dark-mode .product-card,
+		body.dark-mode .card,
+		body.dark-mode .modal-content {
+			background-color: #1e1e1e !important;
+			color: #e0e0e0 !important;
+			box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5) !important;
+		}
+		body.dark-mode h1,
+		body.dark-mode h4,
+		body.dark-mode h5,
+		body.dark-mode .price-tag,
+		body.dark-mode .text-dark,
+		body.dark-mode .card-title {
+			color: #ffffff !important;
+		}
+		body.dark-mode .text-muted,
+		body.dark-mode .text-secondary {
+			color: #b0b0b0 !important;
+		}
+		body.dark-mode .stock-badge {
+			background-color: #2d2d2d !important;
+			color: #ffffff !important;
+			border-color: #444 !important;
+		}
+		body.dark-mode .input-group-text,
+		body.dark-mode .form-control,
+		body.dark-mode .form-select {
+			background-color: #2d2d2d !important;
+			color: #ffffff !important;
+			border-color: #444 !important;
+		}
+		body.dark-mode .pagination .page-link {
+			background-color: #1e1e1e !important;
+			color: #ffffff !important;
+			border-color: #333 !important;
+		}
+
+		/* 🚨 تصليح الـ Navbar الفوقانية ديناميكياً في الدارك مود */
+		body.dark-mode nav,
+		body.dark-mode .navbar,
+		body.dark-mode .navbar bg-white {
+			background-color: #1e1e1e !important;
+			border-bottom: 1px solid #333 !important;
+		}
+		body.dark-mode .navbar a,
+		body.dark-mode .navbar span,
+		body.dark-mode .navbar i {
+			color: #ffffff !important;
+		}
+
+		/* ❤️ ستايل زر الـ Wishlist (القلب) */
+		.btn-wishlist {
+			background: #ffffff;
+			border: none;
+			color: #6c757d;
+			font-size: 1.1rem;
+			transition: all 0.2s ease;
+			cursor: pointer;
+			width: 35px;
+			height: 35px;
+		}
+		.btn-wishlist:hover {
+			transform: scale(1.15);
+		}
+		.btn-wishlist.active i {
+			color: #dc3545 !important;
+		}
+
+		/* أنيميشن الميكروفون */
+		@keyframes pulse-mic {
+			0% {
+				transform: scale(1);
+				opacity: 1;
+			}
+			50% {
+				transform: scale(1.2);
+				opacity: 0.7;
+			}
+			100% {
+				transform: scale(1);
+				opacity: 1;
+			}
+		}
+		.mic-recording {
+			animation: pulse-mic 1s infinite;
+			color: #dc3545 !important;
 		}
 	</style>
 
+	<div class="position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+		<div id="cartToast" class="toast align-items-center text-white bg-success border-0 rounded-pill px-3 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true">
+			<div class="d-flex">
+				<div class="toast-body fw-bold" id="cartToastMessage">
+					<i class="fas fa-check-circle me-2"></i>
+					Produit ajouté au panier ! 🐾
+				</div>
+				<button type="button" class="btn-close btn-close-white m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+			</div>
+		</div>
+	</div>
+
 	<div class="container py-5">
-		<div class="text-center mb-5">
-			<h1 class="display-4 fw-bold text-dark">✨ Notre Vitrine ✨</h1>
-			<p class="lead text-muted">Le meilleur choix pour vous</p>
-			<hr class="mx-auto" style="width: 60px; height: 4px; background: #0d6efd; border-radius: 2px;">
+
+		<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-5 border-bottom pb-3">
+			<div>
+				<h1 class="display-4 fw-bold text-dark mb-0">✨ Notre Vitrine ✨</h1>
+				<p class="lead text-muted mb-0">Le meilleur choix pour vous</p>
+			</div>
+
+			<div class="d-flex align-items-center gap-3">
+				<button class="btn btn-outline-danger rounded-pill px-4 fw-semibold shadow-sm d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#wishlistModal">
+					<i class="fas fa-heart"></i>
+					Mes Favoris
+					<span class="badge bg-danger text-white rounded-circle" id="wishlist-count">0</span>
+				</button>
+
+				<button id="darkModeToggle" class="btn btn-outline-secondary rounded-circle p-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 50px; height: 50px;">
+					<i class="fas fa-moon fs-4" id="themeIcon"></i>
+				</button>
+			</div>
 		</div>
 
-		<div class="row g-4">
-			{% for p in produits %}
-				<div class="col-12 col-sm-6 col-md-4 col-lg-3">
-					<div class="card h-100 shadow-sm product-card">
-						<div class="img-wrapper">
-							<img src="{{ p.image ?: 'https://via.placeholder.com/400x300' }}" alt="{{ p.nom }}">
+		<div class="container mt-4">
+			<div class="card border-0 shadow-sm rounded-4 p-4 mb-5 bg-white">
+				<form method="GET" action="{{ path('app_produit_vitrine') }}" id="searchForm" class="row g-3 align-items-center">
+					<div class="col-md-5">
+						<div class="input-group">
+							<span class="input-group-text bg-light border-end-0 text-muted">
+								<i class="fas fa-search"></i>
+							</span>
+							<input type="text" name="search" id="searchInput" class="form-control bg-light border-start-0 border-end-0 ps-0" placeholder="Rechercher un produit..." value="{{ searchTerm }}">
+							<button type="button" id="voiceSearchBtn" class="input-group-text bg-light border-start-0 text-primary" style="cursor: pointer;">
+								<i class="fas fa-microphone" id="micIcon"></i>
+							</button>
 						</div>
+					</div>
 
-						<div class="card-body d-flex flex-column p-4">
-							<h5 class="card-title fw-bold text-truncate mb-2">{{ p.nom }}</h5>
-							<p class="card-text text-muted small flex-grow-1">
-								{{ p.description|slice(0, 60) }}...
-							</p>
+					<div class="col-md-4">
+						<select name="categorie" class="form-select bg-light">
+							<option value="">Toutes les catégories</option>
+							{% for cat in categories %}
+								<option value="{{ cat.id }}" {{ selectedCategorie == cat.id ? 'selected' : '' }}>{{ cat.nom }}</option>
+							{% endfor %}
+						</select>
+					</div>
 
-							<div class="d-flex justify-content-between align-items-center mt-3">
-								<span class="price-tag">{{ p.prix }}
-									<small>DT</small>
-								</span>
-								<span class="badge bg-light text-dark border">Stock:
-									{{ p.stock }}</span>
+					<div class="col-md-3 d-flex gap-2">
+						<button type="submit" class="btn btn-primary w-100 rounded-pill fw-semibold shadow-sm">
+							<i class="fas fa-filter me-1"></i>
+							Filtrer</button>
+						{% if searchTerm or selectedCategorie %}
+							<a href="{{ path('app_produit_vitrine') }}" class="btn btn-outline-secondary rounded-pill">
+								<i class="fas fa-sync-alt"></i>
+							</a>
+						{% endif %}
+					</div>
+				</form>
+			</div>
+
+			<div class="row g-4" id="products-grid">
+				{% for p in produits %}
+					<div class="col-12 col-sm-6 col-md-4 col-lg-3 product-item-card" data-id="{{ p.id }}" data-nom="{{ p.nom }}" data-prix="{{ p.prix }}" data-stock="{{ p.stock }}" data-image="{{ p.image ?: 'https://via.placeholder.com/400x300' }}">
+						<div class="card h-100 shadow-sm product-card">
+							<div class="img-wrapper position-relative">
+								<img src="{{ p.image ?: 'https://via.placeholder.com/400x300' }}" alt="{{ p.nom }}">
+								<button class="btn-wishlist position-absolute top-0 end-0 m-3 rounded-circle shadow-sm d-flex align-items-center justify-content-center" data-id="{{ p.id }}">
+									<i class="far fa-heart"></i>
+								</button>
 							</div>
 
-							<div class="mt-4 d-grid gap-2">
-								<a href="{{ path('app_produit_show', {'id': p.id}) }}" class="btn btn-outline-primary btn-sm">
-									<i class="fas fa-eye me-1"></i>
-									Détails
-								</a>
-								<a href="{{ path('cart_add', {'id': p.id}) }}" class="btn btn-primary rounded-pill px-3 fw-semibold shadow-sm">
-									<i class="fas fa-shopping-cart me-2"></i>
-									Ajouter au panier
-								</a>
+							<div class="card-body d-flex flex-column p-4">
+								<h5 class="card-title fw-bold text-truncate mb-2">{{ p.nom }}</h5>
+								<p class="card-text text-muted small flex-grow-1">{{ p.description|slice(0, 60) }}...</p>
+
+								<div class="d-flex justify-content-between align-items-center mt-3">
+									<span class="price-tag">{{ p.prix }}
+										<small>DT</small>
+									</span>
+									{% if p.stock > 0 %}
+										<span class="badge stock-badge bg-light text-dark border rounded-pill px-2 py-1 small fw-semibold">Stock:
+											{{ p.stock }}</span>
+									{% else %}
+										<span class="badge bg-danger text-white rounded-pill px-3 py-1 small fw-bold">Rupture de stock ❌</span>
+									{% endif %}
+								</div>
+
+								<div class="mt-4 d-grid gap-2">
+									<a href="{{ path('app_produit_show', {'id': p.id}) }}" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold">
+										<i class="fas fa-eye me-1"></i>
+										Détails</a>
+									{% if p.stock > 0 %}
+										<a href="{{ path('cart_add', {'id': p.id}) }}" class="btn btn-primary rounded-pill px-3 fw-semibold shadow-sm d-flex align-items-center justify-content-center gap-2">
+											<i class="fas fa-shopping-cart"></i>
+											Ajouter au panier</a>
+									{% else %}
+										<button class="btn btn-secondary rounded-pill px-3 fw-bold opacity-50 text-white shadow-sm d-flex align-items-center justify-content-center gap-2" style="cursor: not-allowed;" disabled>
+											<i class="fas fa-ban"></i>
+											Indisponible</button>
+									{% endif %}
+								</div>
 							</div>
 						</div>
 					</div>
-				</div>
-			{% else %}
-				<div class="col-12 text-center">
-					<div class="alert alert-info">Aucun produit trouvé.</div>
-				</div>
-			{% endfor %}
-		</div>
-		<div class="d-flex justify-content-center mt-5">
-			<nav aria-label="Page navigation">
-				<ul
-					class="pagination pagination-md justify-content-center">
+				{% else %}
+					<div class="col-12 text-center">
+						<div class="alert alert-info">Aucun produit trouvé.</div>
+					</div>
+				{% endfor %}
+			</div>
 
-					{# 1. زر الصفحة السابقة (Précédent) #}
-					{% if produits.currentPageNumber > 1 %}
-						<li class="page-item">
-							<a class="page-link shadow-sm" href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': produits.currentPageNumber - 1})) }}">
-								<i class="fas fa-chevron-left"></i>
-							</a>
-						</li>
-					{% else %}
-						<li class="page-item disabled">
-							<span class="page-link opacity-50">
-								<i class="fas fa-chevron-left"></i>
-							</span>
-						</li>
-					{% endif %}
-
-					{# 2. أرقام الصفحات الديناميكية #}
-					{% for page in 1..produits.pageCount %}
-						<li class="page-item {{ page == produits.currentPageNumber ? 'active' : '' }}">
-							<a class="page-link shadow-sm" href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': page})) }}">
-								{{ page }}
-							</a>
-						</li>
-					{% endfor %}
-
-					{# 3. زر الصفحة التالية (Suivant) #}
-					{% if produits.currentPageNumber < produits.pageCount %}
-						<li class="page-item">
-							<a class="page-link shadow-sm" href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': produits.currentPageNumber + 1})) }}">
-								<i class="fas fa-chevron-right"></i>
-							</a>
-						</li>
-					{% else %}
-						<li class="page-item disabled">
-							<span class="page-link opacity-50">
-								<i class="fas fa-chevron-right"></i>
-							</span>
-						</li>
-					{% endif %}
-
-				</ul>
-			</nav>
+			{# الـ Pagination #}
+			<div class="d-flex justify-content-center mt-5">
+				<nav aria-label="Page navigation">
+					<ul class="pagination pagination-md justify-content-center">
+						{% if produits.currentPageNumber > 1 %}
+							<li class="page-item">
+								<a class="page-link shadow-sm" href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': produits.currentPageNumber - 1})) }}">
+									<i class="fas fa-chevron-left"></i>
+								</a>
+							</li>
+						{% else %}
+							<li class="page-item disabled">
+								<span class="page-link opacity-50">
+									<i class="fas fa-chevron-left"></i>
+								</span>
+							</li>
+						{% endif %}
+						{% for page in 1..produits.pageCount %}
+							<li class="page-item {{ page == produits.currentPageNumber ? 'active' : '' }}">
+								<a class="page-link shadow-sm" href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': page})) }}">{{ page }}</a>
+							</li>
+						{% endfor %}
+						{% if produits.currentPageNumber < produits.pageCount %}
+							<li class="page-item">
+								<a class="page-link shadow-sm" href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': produits.currentPageNumber + 1})) }}">
+									<i class="fas fa-chevron-right"></i>
+								</a>
+							</li>
+						{% else %}
+							<li class="page-item disabled">
+								<span class="page-link opacity-50">
+									<i class="fas fa-chevron-right"></i>
+								</span>
+							</li>
+						{% endif %}
+					</ul>
+				</nav>
+			</div>
 		</div>
 	</div>
-</div>{% endblock %}
+
+	<div class="modal fade" id="wishlistModal" tabindex="-1" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered modal-lg">
+			<div class="modal-content border-0 rounded-4 shadow">
+				<div class="modal-header border-0 pt-4 px-4">
+					<h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2">
+						<i class="fas fa-heart text-danger"></i>
+						Ma Liste de Souhaits (Favoris)
+					</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body px-4 pb-4">
+					<div id="wishlist-modal-body" class="row g-3"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		document.addEventListener("DOMContentLoaded", function () {
+// ==========================================
+// 🌓 1. سكريبت الـ Mode Sombre المصلح لتلوين الـ Navbar بالسيف
+// ==========================================
+const darkModeToggle = document.getElementById('darkModeToggle');
+const themeIcon = document.getElementById('themeIcon');
+const navbar = document.querySelector('nav, .navbar');
+
+function applyTheme(theme) {
+if (theme === 'dark') {
+document.body.classList.add('dark-mode');
+if (navbar) 
+navbar.style.backgroundColor = "#1e1e1e";
+
+
+themeIcon.className = "fas fa-sun fs-4 text-warning";
+} else {
+document.body.classList.remove('dark-mode');
+if (navbar) 
+navbar.style.backgroundColor = "#ffffff";
+
+
+themeIcon.className = "fas fa-moon fs-4";
+}
+}
+
+if (localStorage.getItem('theme') === 'dark') {
+applyTheme('dark');
+}
+
+darkModeToggle.addEventListener('click', function () {
+const currentTheme = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+applyTheme(currentTheme);
+localStorage.setItem('theme', currentTheme);
+});
+
+// ==========================================
+// ❤️ 2. سكريبت الـ Wishlist والـ AJAX المضمون للسلة قفل المسطرة
+// ==========================================
+const wishlistButtons = document.querySelectorAll('.btn-wishlist');
+const wishlistCount = document.getElementById('wishlist-count');
+const wishlistModalBody = document.getElementById('wishlist-modal-body');
+const cartToast = new bootstrap.Toast(document.getElementById('cartToast'));
+const cartToastMessage = document.getElementById('cartToastMessage');
+
+let favoris = JSON.parse(localStorage.getItem('wishlist')) || [];
+wishlistCount.textContent = favoris.length;
+
+wishlistButtons.forEach(btn => {
+const prodId = btn.getAttribute('data-id');
+const icon = btn.querySelector('i');
+if (favoris.includes(prodId)) {
+btn.classList.add('active');
+icon.className = "fas fa-heart text-danger";
+}
+});
+
+function updateWishlistModal() {
+wishlistModalBody.innerHTML = "";
+if (favoris.length === 0) {
+wishlistModalBody.innerHTML = `<div class="col-12 text-center text-muted py-4"><i class="far fa-folder-open fa-2x d-block mb-2"></i>Votre liste est encore vide.</div>`;
+return;
+}
+
+favoris.forEach(id => {
+const originalCard = document.querySelector (`.product-item-card[data-id="${id}"]`);
+if (originalCard) {
+const nom = originalCard.getAttribute('data-nom');
+const prix = originalCard.getAttribute('data-prix');
+const img = originalCard.getAttribute('data-image');
+const stock = parseInt(originalCard.getAttribute('data-stock'));
+
+const col = document.createElement('div');
+col.className = "col-md-6";
+
+// قفل الأمان: التثبت هل المنتج متوفر أو وفى في الـ Modal زادة
+let actionButtonHtml = "";
+if (stock > 0) {
+actionButtonHtml = `<button class="btn btn-primary btn-sm rounded-pill btn-ajax-add" data-id="${id}"><i class="fas fa-shopping-cart"></i></button>`;
+} else {
+actionButtonHtml = `<span class="badge bg-danger text-white rounded-pill small fw-bold px-2 py-1">Épuisé ❌</span>`;
+} col.innerHTML = `
+                            <div class="card p-2 border shadow-sm rounded-3 d-flex flex-row align-items-center gap-3 bg-white text-dark">
+                                <img src="${img}" style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px;">
+                                <div class="flex-grow-1">
+                                    <h6 class="fw-bold mb-1 text-truncate" style="max-width: 180px;">${nom}</h6>
+                                    <span class="text-primary fw-bold small">${prix} DT</span>
+                                </div>
+                                <div>${actionButtonHtml}</div>
+                            </div>
+                        `;
+wishlistModalBody.appendChild(col);
+}
+});
+
+// تفعيل الـ AJAX الفوري للشاريو من وسط الـ Modal (مستحيل الباج عاد تعكش)
+// تفعيل الـ AJAX الفوري للشاريو من وسط الـ Modal (مصلح لمنع تعكيش الصفحة 🔒)
+document.querySelectorAll('.btn-ajax-add').forEach(btn => {
+btn.addEventListener('click', function () {
+const id = this.getAttribute('data-id');
+
+// 1. إخفاء الـ Modal وحذف الـ Backdrop الرمادية فوراً لمنع البلوكاج
+const modalElement = document.getElementById('wishlistModal');
+const modalInstance = bootstrap.Modal.getInstance(modalElement);
+if (modalInstance) {
+modalInstance.hide(); // إغلاق النافذة
+}
+
+// تنظيف السيستم من الطبقة الرمادية مع قفل الأمان
+document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.remove());
+document.body.style.overflow = 'auto';
+document.body.style.paddingRight = '0px';
+
+// 2. إرسال الطلب للـ Symfony في الخلفية بسكات
+fetch (`/panier/add/${id}`).then(() => { // إظهار الإشعار الأخضر الفخم الفوق بالوقت
+cartToastMessage.innerHTML = `<i class="fas fa-check-circle me-2"></i>Produit ajouté au panier avec succès ! 🐾`;
+cartToast.show();
+
+// تحديث الرقم الصغير امتاع السلة الفوق في الـ Navbar ديناميكياً
+const navBadge = document.querySelector('.badge.bg-danger');
+if (navBadge) {
+navBadge.textContent = parseInt(navBadge.textContent || 0) + 1;
+}
+});
+});
+});
+}
+
+wishlistButtons.forEach(btn => {
+btn.addEventListener('click', function () {
+const prodId = btn.getAttribute('data-id');
+const icon = btn.querySelector('i');
+
+if (favoris.includes(prodId)) {
+favoris = favoris.filter(id => id !== prodId);
+btn.classList.remove('active');
+icon.className = "far fa-heart";
+} else {
+favoris.push(prodId);
+btn.classList.add('active');
+icon.className = "fas fa-heart text-danger";
+}
+
+localStorage.setItem('wishlist', JSON.stringify(favoris));
+wishlistCount.textContent = favoris.length;
+updateWishlistModal();
+});
+});
+
+document.querySelector('[data-bs-target="#wishlistModal"]').addEventListener('click', updateWishlistModal);
+
+// ==========================================
+// 🎙️ 3. سكريبت البحث الصوتي (IA)
+// ==========================================
+const voiceSearchBtn = document.getElementById('voiceSearchBtn');
+const searchInput = document.getElementById('searchInput');
+const searchForm = document.getElementById('searchForm');
+const micIcon = document.getElementById('micIcon');
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+const recognition = new SpeechRecognition();
+recognition.lang = 'fr-FR';
+recognition.interimResults = false;
+
+voiceSearchBtn.addEventListener('click', function () {
+try {
+recognition.start();
+micIcon.className = "fas fa-microphone mic-recording";
+searchInput.placeholder = "Je vous écoute...";
+} catch (e) {
+recognition.stop();
+}
+});
+
+recognition.onresult = function (event) {
+searchInput.value = event.results[0][0].transcript;
+micIcon.className = "fas fa-microphone";
+setTimeout(() => {
+searchForm.submit();
+}, 400);
+};
+recognition.onspeechend = recognition.onerror = function () {
+recognition.stop();
+micIcon.className = "fas fa-microphone";
+searchInput.placeholder = "Rechercher un produit...";
+};
+} else {
+voiceSearchBtn.style.display = 'none';
+}
+});
+	</script>
+{% endblock %}

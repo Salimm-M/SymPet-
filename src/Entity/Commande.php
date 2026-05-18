@@ -23,17 +23,24 @@ class Commande
 
     #[ORM\Column(nullable: true)]
     private ?float $total = null;
-    #[ORM\ManyToOne(inversedBy: 'commandes')]
-private ?User $user = null;
 
-#[ORM\OneToMany(mappedBy: 'commande', targetEntity: LigneCommande::class)]
-private Collection $ligneCommandes;
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'commandes')]
+    #[ORM\JoinColumn(nullable: false)] // اجباري يتقيد الـ user_id
+    private ?User $user = null;
 
-#[ORM\OneToOne(mappedBy: 'commande', targetEntity: Paiement::class)]
-private ?Paiement $paiement = null;
+    #[ORM\OneToMany(mappedBy: 'commande', targetEntity: LigneCommande::class, cascade: ['persist', 'remove'])]
+    private Collection $ligneCommandes;
 
-#[ORM\OneToOne(mappedBy: 'commande', targetEntity: Livraison::class)]
-private ?Livraison $livraison = null;
+    #[ORM\OneToOne(mappedBy: 'commande', targetEntity: Paiement::class)]
+    private ?Paiement $paiement = null;
+
+    #[ORM\OneToOne(mappedBy: 'commande', targetEntity: Livraison::class)]
+    private ?Livraison $livraison = null;
+
+    public function __construct()
+    {
+        $this->ligneCommandes = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -48,7 +55,6 @@ private ?Livraison $livraison = null;
     public function setDate(?\DateTime $date): static
     {
         $this->date = $date;
-
         return $this;
     }
 
@@ -60,7 +66,6 @@ private ?Livraison $livraison = null;
     public function setStatus(?string $status): static
     {
         $this->status = $status;
-
         return $this;
     }
 
@@ -72,19 +77,46 @@ private ?Livraison $livraison = null;
     public function setTotal(?float $total): static
     {
         $this->total = $total;
-
         return $this;
     }
-    public function __construct()
-    {
-        $this->ligneCommandes = new ArrayCollection();
-    }
+
+    // 🌟 الـ ميثودز الحيوية اللي كانت ناقصة لربط العلاقات ومنع الـ NULL:
+
     public function getUser(): ?User
     {
         return $this->user;
     }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, LigneCommande>
+     */
     public function getLigneCommandes(): Collection
     {
         return $this->ligneCommandes;
+    }
+
+    public function addLigneCommande(LigneCommande $ligneCommande): static
+    {
+        if (!$this->ligneCommandes->contains($ligneCommande)) {
+            $this->ligneCommandes->add($ligneCommande);
+            $ligneCommande->setCommande($this); // يربط التفرع تلقائياً
+        }
+        return $this;
+    }
+
+    public function removeLigneCommande(LigneCommande $ligneCommande): static
+    {
+        if ($this->ligneCommandes->removeElement($ligneCommande)) {
+            if ($ligneCommande->getCommande() === $this) {
+                $ligneCommande->setCommande(null);
+            }
+        }
+        return $this;
     }
 }

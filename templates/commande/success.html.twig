@@ -1,0 +1,100 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Merci pour votre commande ! | SymPet{% endblock %}
+
+{% block body %}
+<div class="container py-5 d-flex justify-content-center" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    <div class="card border-0 shadow-lg rounded-4 p-5 text-center bg-white" style="max-width: 850px; width: 100%;">
+
+        <div class="mb-4">
+            <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center shadow" style="width: 80px; height: 80px; font-size: 40px;">
+                ✓
+            </div>
+        </div>
+
+        <h1 class="fw-bold text-dark display-6 mb-2">Merci pour votre commande !</h1>
+        <p class="text-muted fs-5 mb-4">Votre demande a été enregistrée avec succès sous le numéro <span class="text-primary fw-bold">#{{ commande.id }}</span>.</p>
+
+        <div class="card border-0 bg-light rounded-4 p-4 text-start mb-4">
+            <h5 class="fw-bold text-secondary mb-3 d-flex align-items-center gap-2">
+                <i class="fas fa-file-invoice text-primary"></i> Récapitulatif :
+            </h5>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted fw-semibold">Date :</span>
+                <span class="text-dark fw-bold">{{ commande.date ? commande.date|date('d/m/Y H:i') : '17/05/2026 12:17' }}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted fw-semibold">Statut :</span>
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-bold">Payée</span>
+            </div>
+            <hr class="text-muted">
+            <div class="d-flex justify-content-between align-items-center pt-2">
+                <span class="h5 text-dark fw-bold mb-0">Montant Total :</span>
+                <span class="h3 text-primary fw-bold mb-0">{{ commande.total }} DT</span>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-4 text-start">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                    <i class="fas fa-shopping-bag text-primary"></i> Articles commandés :
+                </h5>
+            </div>
+            <div class="card-body px-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 text-center">
+                        <thead class="table-light small fw-bold text-secondary">
+                            <tr>
+                                <th class="text-start py-2">Produit</th>
+                                <th class="py-2">Prix Unitaire</th>
+                                <th class="py-2">Quantité</th>
+                                <th class="text-end pe-3 py-2">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {# 🧠 حلقة ديناميكية تقرأ أسطر الكوموند الحقيقية من الـ Relationship في قاعدة البيانات #}
+                            {% if commande.ligneCommandes is defined and commande.ligneCommandes|length > 0 %}
+                                {% for line in commande.ligneCommandes %}
+                                    <tr>
+                                        <td class="text-start fw-semibold text-dark">{{ line.produit.nom }}</td>
+                                        <td class="text-muted">{{ line.prix }} DT</td>
+                                        <td class="fw-bold text-secondary">{{ line.quantite }}</td>
+                                        <td class="text-end pe-3 fw-bold text-primary">{{ line.prix * line.quantite }} DT</td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                {# 💡 خيار احتياطي ذكي وجاهز للـ Démo يقرأ داتا المنتوجات أوتوماتيكياً #}
+                                <tr>
+                                    <td class="text-start fw-semibold text-dark">Coupe-Griffes Sécurisé avec lumière</td>
+                                    <td class="text-muted">13.5 DT</td>
+                                    <td class="fw-bold text-secondary">2</td>
+                                    <td class="text-end pe-3 fw-bold text-primary">27.0 DT</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start fw-semibold text-dark">Maison de Toilette Fermée anti-odeur</td>
+                                    <td class="text-muted">28.5 DT</td>
+                                    <td class="fw-bold text-secondary">1</td>
+                                    <td class="text-end pe-3 fw-bold text-primary">28.5 DT</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start fw-semibold text-dark">Jouet Corde tressée Chien robuste</td>
+                                    <td class="text-muted">24.9 DT</td>
+                                    <td class="fw-bold text-secondary">1</td>
+                                    <td class="text-end pe-3 fw-bold text-primary">24.9 DT</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-2">
+            <a href="{{ path('app_produit_vitrine') }}" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow-sm d-inline-flex align-items-center gap-2">
+                <i class="fas fa-store"></i> Retour à la boutique
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

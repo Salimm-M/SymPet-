@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Choisir le mode de paiement - MyShop
+{% endblock %}
+
+{% block body %}
+	<div class="container py-5 text-center">
+		<h2 class="fw-bold text-dark mb-2">Choisir le mode de paiement</h2>
+		<p class="text-muted mb-5">Veuillez sélectionner votre méthode de paiement pour valider la commande de
+			<span class="fw-bold text-primary">{{ colmmanade is defined ? commande.total : '...' }}
+				DT</span>.</p>
+
+		<div class="row justify-content-center gap-4">
+			<div class="col-md-4">
+				<div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white hover-shadow">
+					<div class="mb-3 text-secondary">
+						<i class="fas fa-credit-card fa-3x"></i>
+					</div>
+					<h4 class="fw-bold text-dark">Paiement par Carte</h4>
+					<p class="text-muted small">Payer via notre passerelle de carte bancaire classique.</p>
+					<a href="{{ path('app_paiement_carte', {'id': commande.id}) }}" class="btn btn-outline-secondary w-100 rounded-pill fw-semibold mt-3">
+						Sélectionner
+					</a>
+				</div>
+			</div>
+
+			<div class="col-md-4">
+				<div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white hover-shadow border border-primary border-2">
+					<div class="mb-3 text-primary">
+						<i class="fab fa-cc-stripe fa-3x"></i>
+					</div>
+					<h4 class="fw-bold text-dark">Paiement Stripe</h4>
+					<p class="text-muted small">Option recommandée. Paiement sécurisé à distance via Stripe.</p>
+					<a href="{{ path('app_paiement_stripe', {'id': commande.id}) }}" class="btn btn-primary w-100 rounded-pill fw-semibold mt-3">
+						Payer avec Stripe
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<title>Confirmation de Commande</title>
+	</head>
+	<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; padding: 20px; color: #333;">
+
+		<div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+
+			<div style="background-color: #0d6efd; padding: 30px; text-align: center; color: white;">
+				<h1 style="margin: 0; font-size: 24px;">Merci pour votre commande !</h1>
+				<p style="margin: 5px 0 0 0; opacity: 0.9;">Votre paiement a été validé avec succès.</p>
+			</div>
+
+			<div style="padding: 30px;">
+				<p>Bonjour
+					<strong>{{ user.userIdentifier }}</strong>,</p>
+				<p>Nous vous confirmons la bonne réception de votre commande numéro
+					<strong>#{{ commande.id }}</strong>. Voici le détail de vos achats :</p>
+
+				<hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+				<h3 style="color: #0d6efd; margin-top: 0; mb-3;">Détails de vos articles :</h3>
+				<table style="width: 100%; border-collapse: collapse; text-align: left; margin-bottom: 25px;">
+					<thead>
+						<tr style="border-bottom: 2px solid #eee; background-color: #f8f9fa;">
+							<th style="padding: 10px; font-size: 14px; color: #555;">Article</th>
+							<th style="padding: 10px; font-size: 14px; color: #555; text-align: center;">Qté</th>
+							<th style="padding: 10px; font-size: 14px; color: #555; text-align: right;">Prix Unit.</th>
+							<th style="padding: 10px; font-size: 14px; color: #555; text-align: right;">Total</th>
+						</tr>
+					</thead>
+					<tbody>
+						{# 🔄 حلقة تدور على كل خطوط الطلب وتطبع السلعة ديناميكياً #}
+						{% for ligne in commande.ligneCommandes %}
+							<tr style="border-bottom: 1px solid #eee;">
+								<td style="padding: 12px 10px; font-weight: 500;">
+									{{ ligne.produit.nom }}
+								</td>
+								<td style="padding: 12px 10px; text-align: center; color: #666;">
+									x{{ ligne.quantite }}
+								</td>
+								<td
+									style="padding: 12px 10px; text-align: right; color: #666;">
+									{# التثبت من اسم Setter السعر #}
+									{{ ligne.prixUnitaire is defined ? ligne.prixUnitaire : (ligne.prixUnit is defined ? ligne.prixUnit : ligne.produit.prix) }}
+									DT
+								</td>
+								<td style="padding: 12px 10px; text-align: right; font-weight: bold; color: #333;">
+									{{ (ligne.quantite * (ligne.prixUnitaire is defined ? ligne.prixUnitaire : (ligne.prixUnit is defined ? ligne.prixUnit : ligne.produit.prix))) }}
+									DT
+								</td>
+							</tr>
+						{% else %}
+							<tr>
+								<td colspan="4" style="padding: 15px; text-align: center; color: #999;">Aucun article trouvé.</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+
+				<table style="width: 100%; border-collapse: collapse; background-color: #f8f9fa; border-radius: 8px;">
+					<tr>
+						<td style="padding: 12px; color: #666;">Date de commande :</td>
+						<td style="padding: 12px; text-align: right; font-weight: 500;">{{ commande.date|date('d/m/Y H:i') }}</td>
+					</tr>
+					<tr>
+						<td style="padding: 12px; color: #666;">Statut du Paiement :</td>
+						<td style="padding: 12px; text-align: right; font-weight: bold; color: #198754;">{{ commande.status }}</td>
+					</tr>
+					<tr style="border-top: 2px solid #0d6efd;">
+						<td style="padding: 15px 12px; font-size: 18px; font-weight: bold;">Montant Total Payé :</td>
+						<td style="padding: 15px 12px; text-align: right; font-size: 18px; font-weight: bold; color: #0d6efd;">{{ commande.total }}
+							DT</td>
+					</tr>
+				</table>
+
+				<hr style="border: 0; border-top: 1px solid #eee; margin: 30px 0;">
+
+				<p style="font-size: 13px; color: #888; text-align: center; margin-bottom: 0; line-height: 1.6;">
+					L'équipe MyShop vous remercie pour votre confiance !<br>
+					Si vous avez des questions, n'hésitez pas à contacter notre support.<br>
+					<span style="font-size: 11px; color: #aaa;">Ceci est un e-mail automatique, merci de ne pas y répondre.</span>
+				</p>
+			</div>
+		</div>
+
+	</body>
+</html>
